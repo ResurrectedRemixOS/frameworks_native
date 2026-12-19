@@ -365,8 +365,10 @@ bool Flattener::mergeWithCachedSets(const std::vector<const LayerState*>& layers
                 ++incomingLayerIter;
             }
             priorBlurLayer = currentLayerIter->getBlurLayer();
-        } else if (currentLayerIter->getLayerCount() > 1) {
-            // Break the current layer into its constituent layers
+        } else if (currentLayerIter->getLayerCount() > 1 || currentLayerIter->hasRenderedBuffer()) {
+            // Break the current layer into its constituent layers. A single layer cached under a
+            // blur or a hole punch goes this way too: kept, it would be drawn from its texture
+            // again on the next frame without an update, showing what it showed before this one.
             for (CachedSet& layer : currentLayerIter->decompose()) {
                 bool disableBlur =
                         priorBlurLayer && priorBlurLayer == (*incomingLayerIter)->getOutputLayer();
